@@ -1,0 +1,189 @@
+# Scoop Language Support
+
+![Scoop logo](images/logo.png)
+
+[官网](https://scoop-lang.org/) · [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=scoop.scoop-language-support)
+
+为 `.scoop` 文件提供 `scoop-lsp` 语言服务和 Tree-sitter 编辑功能。
+- LSP：实时诊断、成员补全、悬停文档、签名帮助、定义／类型定义／实现跳转、文档与
+  工作区符号、引用、类型与调用层级、重命名、提取局部变量和函数、选择范围和快速修复。
+- Tree-sitter：语法高亮、代码折叠、输入时缩进以及文档／选区重新缩进。重新缩进
+  只调整行首空白，保留 raw 字符串和块注释内部文本，遵守空格／tab 设置。
+- CodeLens：在顶层 `main` 和测试容器的 `@Test` 方法上显示 Run／Debug，支持限定注解名、
+  import alias 和被忽略用例的显式执行。
+
+高亮通过 VS Code semantic token API 接入主题，分类依据为语法树。扩展默认启用
+Scoop 文件的 semantic highlighting 和输入时格式化；显式关闭
+`editor.semanticHighlighting.enabled` 或 `editor.formatOnType` 会禁用对应功能。
+
+支持本地及远程工作区中的桌面 VS Code 1.100 及更新版本。扩展内含 parser、runtime
+WASM 和语言客户端；语法功能可独立运行。LSP 使用工作区所在机器上的 `scoop-lsp`，
+完整语义分析还需要与服务器匹配的 sysroot。编辑和显示 CodeLens 不触发编译；点击
+Run／Debug 后才调用普通构建入口。扩展不自动准备 sysroot；不属于 Cone 的文件及
+未保存的新文件仍有 LSP 语法诊断和结构查询。
+
+## 安装和配置
+
+在覆写的方法或属性名称上执行 `Scoop: Go to Super Declaration`，可打开被覆写的上级声明。在类型上执行 `Peek Type Hierarchy`，可逐层查看父类型和子类型。
+
+在函数、方法或调用上执行 `Peek Call Hierarchy`，可查看调用方和被调用方。层级也包含构造、默认表达式、访问器和运算符。可定位的动态函数值调用会列出值绑定，同一调用方的多处调用会归在一个层级项下。
+
+在方法或属性声明上执行 `Scoop: Show Member Hierarchy`，可在直接上级和覆写声明之间逐层导航。`Scoop: Go to Related Tests` 可在 Test 配置中查看所选符号在测试源码中的实际用法。对 `break`、`continue`、`return` 及其目标标签使用「转到定义」，可定位对应的循环或 callable。
+
+选中块内的完整表达式后，通过重构菜单选择 `Extract Local Variable`，可将表达式提取为同一块的 `val`。选择 `Extract Function` 可把完整表达式或可独立执行的连续语句提取为局部函数。
+
+选中常量表达式可用 `Extract Constant`。在普通类方法中可用 `Extract Property` 提取计算属性。在文件私有函数中，字面量和已绑定的形参读取可用 `Extract Parameter` 提取为带默认值的形参。
+
+在以字面量或稳定值初始化的局部 `val` 上，可用 `Inline Local Variable` 替换各处读取。选中完整的类型语法后可用 `Introduce Type Alias`。文件私有顶层函数可用 `Safe Delete Function`，有阻塞用法时可选择 `Show Safe Delete Usages` 查看位置。
+
+在同文件普通私有函数的调用处，可用 `Inline Function` 展开该次调用。编辑保留该调用的求值条件、实参顺序和原函数声明。
+
+将光标放在内部类或文件私有类的名称、方法名称上，重构菜单可提供 `Extract Interface`、`Extract Superclass`、`Pull Members Up` 或 `Push Members Down`。移动要求目标类在同一文件，成员下移要求唯一直接子类。
+
+`Organize Imports` 删除文件头和块内未使用的普通精确导入与星号导入，保留公开重导出。在普通顶层函数上执行 `Scoop: Move Declaration`，可选择所选源码图内的目标文件，支持跨 package 及符合现有依赖关系的跨 Cone 移动。在文件私有顶层函数上执行 `Scoop: Change Signature`，可调整顺序、新增带默认值的形参、删除未用形参，或设置与清除默认值。移动和签名编辑支持预览。
+
+在内部类、文件私有类或接口的方法上执行 `Scoop: Change Signature`，可在同文件的重写链中联动换序。
+
+先按 [Scoop 工具链安装说明](https://github.com/scoop-lang/scoop/blob/main/scripts/distribution/README.md)安装工具链，再在 VS Code 扩展视图搜索 **Scoop Language Support**（发布者 **Scoop**），或执行：
+
+```sh
+code --install-extension scoop.scoop-language-support
+```
+
+也可安装工具链随附或从本仓库构建的 VSIX。打开 `.scoop` 文件即可激活。Tree-sitter 语法功能可独立使用；完整语言服务需要 `scoop-lsp` 和配套 sysroot，运行与调试还需要 Scoop 编译器及 `scoop-lldb-dap`。使用 Remote SSH 时，工具链安装在工作区所在的远程机器。
+扩展依次使用 `scoop.server.path`、`~/.scoop/bin/scoop-lsp`、PATH 中的 `scoop-lsp`，
+以 `--stdio` 启动；路径可包含空格，支持 `~/`，不填写额外命令行参数。
+默认 sysroot 沿服务端规则使用 `SCOOP_SYSROOT` 或服务器安装根。
+服务器在受信任工作区运行，受限工作区保留 Tree-sitter 功能。
+
+开发构建或安装到其他目录时，在 VS Code 设置中指定：
+
+```json
+{
+  "scoop.server.path": "/absolute/path/to/scoop/target/release/scoop-lsp",
+  "scoop.sysroot": "/absolute/path/to/scoop/sysroot"
+}
+```
+
+| 设置                        | 默认值与用途                                                                                                                                |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `scoop.server.enabled`      | `true`；关闭后仅保留 Tree-sitter 功能                                                                                                       |
+| `scoop.server.path`         | 空；按上述顺序发现服务器，修改后自动重启                                                                                                    |
+| `scoop.sysroot`             | 空；沿服务端默认规则选取，显式相对路径基于 Cone 根                                                                                          |
+| `scoop.target`              | 空；服务端宿主 target triple                                                                                                                |
+| `scoop.purpose`             | `auto`，使用各成员已有的生产及测试锁定图；`production` 或 `test` 可显式选定一种用途                                                         |
+| `scoop.artifactSearchRoots` | `[]`；额外预编译依赖搜索目录                                                                                                                |
+| `scoop.packageManager`      | 空；使用 scoop-lsp 同目录的 scoop-pm                                                                                                        |
+| `scoop.packageCacheDir`     | 空；沿 PM 的共享源码缓存规则                                                                                                                |
+| `scoop.lockfile`            | 空；使用 workspace 的 Cone.lock                                                                                                             |
+| `scoop.configurations`      | `[]`；命名配置，每项必须有唯一 `name` 和 Cone 根 `rootUri`（file URI），可覆盖 target、sysroot、purpose、artifactSearchRoots 和上述 PM 设置 |
+| `scoop.activeConfiguration` | 空；按文档选择配置，也可指定配置名称                                                                                                        |
+| `scoop.trace.server`        | `messages`；可选 `verbose` 增加细节；先通过 `Developer: Set Log Level` 将 Scoop LSP 日志等级设为 Trace                                      |
+
+分析配置改变后通知现有服务器。空 configurations 使用工作区目录与打开文件最近的
+`Cone.toml` 发现项目；支持多根工作区、未保存的 Scoop／Cone.toml 文本，以及磁盘上
+源码、manifest、Cone.lock 和 slib 的变更。缺少 Cone.lock 时，LSP 自动调用配套 PM，按已保存的清单解析并准备依赖、生成锁文件，无需先 build；已有锁文件时离线消费锁定图，依赖更新或补充缺失来源仍通过显式 resolve/fetch 或 build/run 完成。workspace 根加载全部成员，解析失败或缺少锁定输入的成员仍保留语法服务。使用测试或多目标配置的完整例子见
+[服务器说明](https://github.com/scoop-lang/scoop/blob/main/compiler/lsp/README.md)。
+
+直接用 VS Code 打开父 Cone 后，打开其 `[[examples]]` 或 `[[test-cones]]` 登记项目里的 Scoop 文件，即可使用子项目的补全和跨文件跳转。`auto` 按打开文件的源码角色准备当前目标所需的记录，首次打开测试文件也能使用测试依赖。多个项目共用父 workspace 的 `Cone.lock`。
+
+命令面板提供 `Scoop: Restart Language Server` 和 `Scoop: Show Language Server Output`。
+启动失败时可在输出中检查路径和配置；修正后重启即可，高亮、折叠和缩进仍可使用。
+
+## 本地构建和验证
+
+依赖 Node.js 22.18 或更新版本和 C 编译器。Tree-sitter 的 WASM 构建使用 WASI SDK 与 Binaryen；首次构建由 Tree-sitter CLI 下载配套版本，也可通过 `TREE_SITTER_WASI_SDK_PATH` 和 `TREE_SITTER_BINARYEN_PATH` 选择本机工具。
+
+在本仓库根目录执行：
+
+```sh
+npm ci
+npm run format
+npm run lint
+npm run build
+npm test
+npm run package
+code --install-extension scoop-language-support-0.3.1.vsix
+```
+
+打包会重新构建 grammar 和扩展。VSIX 包含语言客户端、Tree-sitter WASM、查询、调试 formatter 和许可证；安装使用扩展无需 Node.js 或 npm。用 VS Code 打开本仓库后按 F5 可启动开发宿主。
+
+grammar 的独立测试与扩展单元测试无需 Scoop 工具链。对已准备的 Scoop 源码和系统库运行兼容性检查：
+
+```sh
+SCOOP_SOURCE_ROOT=/absolute/path/to/scoop npm run test:source-compatibility
+```
+
+真实扩展宿主测试默认使用 `SCOOP_HOME`（缺省 `~/.scoop`）中的 `bin/scoop-lsp` 和主驱动；未设置 `SCOOP_SYSROOT` 时沿工具链自身的 sysroot 选择规则，支持 `scoop-install` 代理：
+
+```sh
+npm run test:vscode
+```
+
+开发构建可通过 `SCOOP_TEST_LSP`、`SCOOP_TEST_COMPILER` 和 `SCOOP_SYSROOT` 指定配套工具；Windows 安装主驱动名为 `sco.exe`。`VSCODE_EXECUTABLE_PATH` 可选择已安装的 VS Code，未指定时下载稳定版。测试在系统临时目录创建独立工作区、用户配置和扩展目录，验证语法功能、真实 LSP、Run/Debug CodeLens 及失败处理；失败时保留日志路径。测试不构建工具链或准备 sysroot。
+
+发布时在 [Marketplace 发布者管理页](https://marketplace.visualstudio.com/manage/publishers/scoop)选择 **New extension → Visual Studio Code** 并上传 VSIX；更新已有扩展时使用其更新入口。许可证见 [LICENSE](LICENSE)。
+
+## 原生调试
+
+打开源码，在 `main` 或测试用例上方点击 **Run** 或 **Debug** 即可启动。扩展自动生成
+本次 launch profile，无需先创建 `.vscode/launch.json`。Run 忽略断点，Debug 启用断点、
+单步和变量查看；两者均先保存并以 debug profile、full 调试信息编译，再启动本次程序。
+构建失败或取消时不启动程序，错误及构建输出可通过 `Scoop: Show Debug Output` 查看。
+
+构建输入和默认工作目录取源文件最近的父级 `Cone.toml`，因此多 Cone 工作区会选择
+当前文件所属的成员。没有 manifest 的 `main` 按单文件编译；测试需要 manifest Cone。
+测试 CodeLens 根据本次编译返回的完整测试目录精确选择所点方法，包含其构造与
+BeforeTest／AfterTest 生命周期，不会连带运行同名前缀的其他用例。显式点击被
+`@Ignore` 标记的用例仍会执行该用例。CodeLens 使用本地语法树，LSP 关闭时也可显示；
+最终入口和测试声明仍由编译器验证。`editor.codeLens` 控制这些源码标记的显示。
+
+安装本发行包的 `scoop-lldb-dap`（LLVM 22，启用 Python），按 F5 选择 Scoop，或运行
+`Scoop: Debug Current File`。默认发现 `~/.scoop/bin/scoop` 和
+`~/.scoop/bin/scoop-lldb-dap`，随后查询 PATH；可通过 `scoop.debug.compilerPath` 和
+`scoop.debug.adapterPath` 指定路径。调试器在 workspace host 上运行，支持 Remote SSH。
+Windows 默认发现 `~/.scoop/bin/sco.exe` 与 `~/.scoop/bin/scoop-lldb-dap.exe`；其他平台的主驱动名仍为 `scoop`。所有平台的发行 LLVM 命令均带 `scoop-` 前缀，显式配置的命令路径按原值使用。
+
+Cone 的最小 `.vscode/launch.json` 配置：
+
+```json
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "scoop",
+      "request": "launch",
+      "name": "Scoop: Build and debug",
+      "build": { "input": "${workspaceFolder}" },
+      "console": "integratedTerminal"
+    }
+  ]
+}
+```
+
+启动前保存文件，调用 `scoop build --profile debug --debug-info full`，从 JSON 结果读取
+实际程序路径；编译仍使用 Scoop 的现有缓存。`build.profile: "release"` 可调试优化程序。
+单文件可用 `build.input: "${file}"`；已有程序设置 `program` 和 `build: false`。
+附加进程使用 `request: "attach"` 和 `pid`，按操作系统的普通调试权限运行。
+
+`build.tests: true` 使用 `scoop test --no-run`，直接启动生成的测试 executable；
+可用 `build.filter` 按完整测试名称的子串选择用例。未指定过滤器时运行非 ignored 用例。
+CodeLens 自动填写的 `build.testCase` 使用源码相对路径、容器名及方法名精确选择，
+优先于 `build.filter`。
+额外构建选项放入 `build.args`，程序选项放入顶层 `args`。`scoop.sysroot` 同时用于调试构建。
+多 Cone workspace 应通过 `build.input` 选择一个具体 executable Cone。
+
+支持源码断点、单步、物理调用栈、局部值、参数、全局变量以及 String、数组、enum 展示。
+String 按 UTF-8 byte length 读取，保留内嵌 NUL，长文本截断为 4096 字节预览；数组按
+DAP 请求的范围读取元素。enum 仅展示有效变体；`[raw]` 可查看原始字段。
+预编译库应自行带有调试信息；源码路径不同可设置
+`"sourceMap": [["/build/source", "${workspaceFolder}"]]`，邻接的 `.dSYM`／`.debug` 自动加载。
+`env`、`cwd`、`stdio`、`stopOnEntry` 和 `initCommands` 直接传给 LLVM lldb-dap。
+
+调试显示不调用 getter、`toString()` 或任何 inferior 函数，不修改 managed 对象。
+GC 后无法保证的旧变量位置显示 unavailable，程序再次读取后可恢复；在 GC 内部暂停时
+不保证堆可读。闭包捕获值在实际读取区间可见。协程当前使用物理栈，逻辑 completion 链
+及完整 Scoop 表达式求值留待后续。Debug Console 的变量路径及 Clang 标量算式能力不代表
+完整 Scoop 语义；以反引号开头可执行 LLDB 命令。
+
+工具链由独立的 `scoop-install` 管理时，扩展优先使用 `SCOOP_HOME/bin`（缺省 `~/.scoop/bin`）中的代理。每个工作区文件夹启动独立 LSP，cwd 为该文件夹；按 `SCOOP_TOOLCHAIN`、最近的 `scoop-toolchain.toml`、全局 default 选择版本。修改这些磁盘配置或服务路径后重启语言服务。多根工作区可以分别固定版本和分析配置；未保存文件使用第一个工作区的语言服务。编译与 LLDB adapter 使用 launch 的 cwd，显式工具路径和 sysroot 仍优先。
