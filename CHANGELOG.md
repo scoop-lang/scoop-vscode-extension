@@ -1,5 +1,9 @@
 # 更新记录
 
+## 0.3.2
+
+- Use the distinctive Marketplace display name Scoop Native Development.
+
 ## 0.3.1
 
 - Move the extension and Tree-sitter grammar to the standalone scoop-vscode-extension repository.

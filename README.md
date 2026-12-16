@@ -1,4 +1,4 @@
-# Scoop Language Support
+# Scoop Native Development
 
 ![Scoop logo](images/logo.png)
 
@@ -44,7 +44,7 @@ Run／Debug 后才调用普通构建入口。扩展不自动准备 sysroot；不
 
 在内部类、文件私有类或接口的方法上执行 `Scoop: Change Signature`，可在同文件的重写链中联动换序。
 
-先按 [Scoop 工具链安装说明](https://github.com/scoop-lang/scoop/blob/main/scripts/distribution/README.md)安装工具链，再在 VS Code 扩展视图搜索 **Scoop Language Support**（发布者 **Scoop**），或执行：
+先按 [Scoop 工具链安装说明](https://github.com/scoop-lang/scoop/blob/main/scripts/distribution/README.md)安装工具链，再在 VS Code 扩展视图搜索 **Scoop Native Development**（发布者 **Scoop**），或执行：
 
 ```sh
 code --install-extension scoop.scoop-language-support
@@ -103,7 +103,7 @@ npm run lint
 npm run build
 npm test
 npm run package
-code --install-extension scoop-language-support-0.3.1.vsix
+code --install-extension scoop-language-support-0.3.2.vsix
 ```
 
 打包会重新构建 grammar 和扩展。VSIX 包含语言客户端、Tree-sitter WASM、查询、调试 formatter 和许可证；安装使用扩展无需 Node.js 或 npm。用 VS Code 打开本仓库后按 F5 可启动开发宿主。
