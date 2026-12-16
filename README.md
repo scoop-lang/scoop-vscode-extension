@@ -124,6 +124,8 @@ npm run test:vscode
 
 发布时在 [Marketplace 发布者管理页](https://marketplace.visualstudio.com/manage/publishers/scoop)选择 **New extension → Visual Studio Code** 并上传 VSIX；更新已有扩展时使用其更新入口。许可证见 [LICENSE](LICENSE)。
 
+维护者的 GitHub Actions 自动发布、OIDC Trusted Publishing 配置和版本标签流程见[发布说明](docs/PUBLISHING.md)。
+
 ## 原生调试
 
 打开源码，在 `main` 或测试用例上方点击 **Run** 或 **Debug** 即可启动。扩展自动生成
