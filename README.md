@@ -103,7 +103,7 @@ npm run lint
 npm run build
 npm test
 npm run package
-code --install-extension scoop-language-support-0.3.2.vsix
+code --install-extension scoop-language-support-0.3.3.vsix
 ```
 
 打包会重新构建 grammar 和扩展。VSIX 包含语言客户端、Tree-sitter WASM、查询、调试 formatter 和许可证；安装使用扩展无需 Node.js 或 npm。用 VS Code 打开本仓库后按 F5 可启动开发宿主。

@@ -26,7 +26,7 @@ Workflow 字段是 `.github/workflows` 中的文件名。策略允许该仓库�
 gh workflow run publish.yml --ref main
 ```
 
-工作流使用 `--skip-duplicate`。当前 `0.3.2` 已在 Marketplace 发布，`vsce` 会先完成 OIDC 凭证兑换，再查询版本并输出 `already published. Skipping publish.`，因此可验证连接而无需增加版本。若手动运行所选提交中的版本尚未发布，工作流会发布该版本。
+工作流使用 `--skip-duplicate`。若所选提交的版本已在 Marketplace 发布，`vsce` 会先完成 OIDC 凭证兑换，再查询版本并输出 `already published. Skipping publish.`；因此可用已发布版本验证连接。若所选版本尚未发布，工作流会发布该版本。
 
 构建产物保存在该次 GitHub Actions 运行的 `scoop-vscode-extension` artifact 中。发布失败时查看最后一步的日志；工作流按同一发布者串行运行，重复运行已发布版本会跳过上传。
 

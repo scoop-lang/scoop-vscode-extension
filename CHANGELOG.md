@@ -1,5 +1,10 @@
 # 更新记录
 
+## 0.3.3
+
+- Publish Marketplace releases with GitHub Actions and OIDC Trusted Publishing.
+- Document the publisher policy, release tags, and manual connection verification.
+
 ## 0.3.2
 
 - Use the distinctive Marketplace display name Scoop Native Development.
